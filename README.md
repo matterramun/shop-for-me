@@ -42,7 +42,7 @@ Then:
 
 | Setting | What it does |
 | --- | --- |
-| `ADMIN_KEY` | Any long random text. Opens your private inbox for feedback and reports at `/inbox#<ADMIN_KEY>`, and lets you remove reported lists. Optional but recommended. |
+| `ADMIN_KEY` | Any long random text. Opens your private inbox for feedback, reports and visit counts at `/inbox#<ADMIN_KEY>`, and lets you remove reported lists. Optional but recommended. |
 | `DB_FILE` | Where the database lives. Default: `data/dev.sqlite` in the project folder. |
 | `TRUST_PROXY` | Set to `1` when a reverse proxy is in front, so daily limits count each visitor separately instead of counting the proxy as one visitor. Don't set it when visitors reach the program directly. |
 | `AMAZON_LOOKUP` | `on` lets the link lookup read an Amazon product page, and the editor import a shared Amazon wishlist, for names, pictures and prices. Amazon's terms don't allow automatic reading of its pages, so it is off by default. It can also be blocked from some servers. |

@@ -91,6 +91,12 @@ Uploaded photos, and pictures and shop prices from other sites, stay visible whe
 
 Every page links to `/feedback`. Read it, along with reported lists, in the private inbox at `/inbox#<ADMIN_KEY>`. Nothing notifies you, so check it now and then.
 
+### Visit counts
+
+The same inbox shows how many times each page was viewed (today, 7 days, 30 days), which sites sent visitors, and how often key actions happened (list created, gift claimed, Amazon list imported, feedback sent). The numbers are views, not people.
+
+The site stores one number per day, per page, per referring site name (like `google.com`) in the `hits` table. It keeps no cookies, addresses, list ids or per-visitor records. `public/hit.js` sends the count and is skipped for Do Not Track, for the owner's `?owner` view, and for anyone who runs `localStorage.setItem('wishlist.nostats', '1')` in their browser. Known bots are left out. To turn counting off entirely, remove the `hit.js` script tags from the pages in `public/`.
+
 ## Spam and abuse
 
 One visitor can create 10 lists, look up 100 links, upload 50 photos, send 5 reports and 5 feedback messages a day. To see reports and remove a list:

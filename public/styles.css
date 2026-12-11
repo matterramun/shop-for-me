@@ -289,3 +289,7 @@ html { scroll-behavior: smooth; }
 .share-help summary { cursor: pointer; color: var(--pine); text-decoration: underline; }
 .share-help ol { margin: 8px 0; padding-left: 22px; }
 .share-help li { margin: 3px 0; }
+
+.stats { border-collapse: collapse; width: 100%; max-width: 32rem; }
+.stats th, .stats td { text-align: right; padding: .3rem .6rem; border-bottom: 1px solid #0001; }
+.stats th:first-child, .stats td:first-child { text-align: left; }

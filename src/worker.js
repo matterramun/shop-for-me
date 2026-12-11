@@ -6,12 +6,13 @@ import { amazonProducts } from './amazon.js';
 import { readWishlist } from './amazon-list.js';
 import { preview } from './preview.js';
 import { addPhoto, keepPhotos, showPhoto } from './photos.js';
+import { count, looksLikeBot, pageName, referrerName, report } from './stats.js';
 import { cleanList, Invalid, PHOTO } from './validate.js';
 
 const MAX_LIST_BYTES = 200_000;
 const MAX_CONTRIBUTORS = 30;
 // Per visitor, per day.
-export const DAILY_LIMITS = { create: 10, preview: 100, report: 5, photo: 50, feedback: 5, wishlist: 10 };
+export const DAILY_LIMITS = { create: 10, preview: 100, report: 5, photo: 50, feedback: 5, wishlist: 10, hit: 300 };
 
 const json = (status, body) => new Response(JSON.stringify(body), {
   status,
@@ -68,6 +69,7 @@ async function createList(request, env, origin) {
   await env.DB.prepare('INSERT INTO lists (id, edit_hash, data) VALUES (?, ?, ?)')
     .bind(id, await sha256(editKey), JSON.stringify(list)).run();
   await keepPhotos(env, id, list);
+  await count(env, 'event:list created');
   const shareUrl = `${origin}/l/${id}`;
   // The key sits after "#", which browsers never send to the server or other sites.
   const editUrl = `${origin}/edit#${id}.${editKey}`;
@@ -139,6 +141,7 @@ async function addClaim(request, env, listId, list, viewer) {
     ).bind(listId, viewer, ...alternatives, listId, item.id, viewer));
   }
   const [inserted] = await env.DB.batch(statements);
+  if (inserted.meta.changes) await count(env, 'event:gift claimed');
   return json(inserted.meta.changes ? 200 : 409, { claims: await claimsView(env, listId, viewer) });
 }
 
@@ -176,6 +179,7 @@ async function addFeedback(request, env) {
   if (!(await withinLimit(request, env, 'feedback'))) return tooMany();
   await env.DB.prepare('INSERT INTO feedback (message, contact, page) VALUES (?, ?, ?)')
     .bind(message, field(body.contact, 200), field(body.page, 100)).run();
+  await count(env, 'event:feedback sent');
   return json(200, { sent: true });
 }
 
@@ -212,7 +216,24 @@ async function route(request, env) {
   if (path === '/api/amazon-list') {
     if (env.AMAZON_LOOKUP !== 'on') return json(403, { error: "Importing an Amazon list isn't turned on on this site." });
     if (!(await withinLimit(request, env, 'wishlist'))) return tooMany();
-    return json(200, await readWishlist(env, url.searchParams.get('url') ?? ''));
+    const read = await readWishlist(env, url.searchParams.get('url') ?? '');
+    await count(env, 'event:amazon list imported');
+    return json(200, read);
+  }
+
+  if (path === '/api/hit') {
+    if (request.method !== 'POST') return json(405, { error: 'Use POST' });
+    const body = await readJson(request, 1024).catch(() => null);
+    const page = typeof body?.path === 'string' ? pageName(body.path) : null;
+    if (page && !looksLikeBot(request) && (await withinLimit(request, env, 'hit'))) {
+      await count(env, page, typeof body.ref === 'string' ? referrerName(body.ref, url.hostname) : '');
+    }
+    return new Response(null, { status: 204 });
+  }
+
+  if (path === '/api/admin/stats') {
+    if (!isAdmin(request, env)) return json(403, { error: 'Not allowed' });
+    return json(200, await report(env, Math.min(Math.max(Number(url.searchParams.get('days')) || 30, 1), 365)));
   }
 
   if (path === '/api/feedback') {

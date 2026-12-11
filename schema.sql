@@ -50,3 +50,12 @@ CREATE TABLE IF NOT EXISTS reports (
   reason  TEXT NOT NULL,
   created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Page views and key actions, counted per day. See src/stats.js.
+CREATE TABLE IF NOT EXISTS hits (
+  day  TEXT NOT NULL,
+  page TEXT NOT NULL,               -- home, edit, demo, list, feedback, or event:<name>
+  ref  TEXT NOT NULL,               -- referring site's name, or empty
+  n    INTEGER NOT NULL,
+  PRIMARY KEY (day, page, ref)
+);
