@@ -25,6 +25,7 @@ A sample list is at `/l/demo`.
 | `src/worker.js` | The server: one `fetch(request, env)` handler. |
 | `src/validate.js` | Checks lists before saving them. |
 | `src/preview.js` | Reads a pasted product link for name, picture and price. |
+| `src/amazon-list.js` | Reads a shared Amazon wishlist (gifts, links, pictures, prices). |
 | `src/affiliate.js` | Adds the Amazon affiliate tag and decides which prices show. |
 | `src/amazon.js` | Gets prices and photos from Amazon's API. |
 | `src/photos.js` | Stores photos people upload. |
@@ -49,6 +50,8 @@ The public site is **https://wishlist.shopforme.workers.dev**. It runs on Cloudf
 ## Amazon lookups
 
 With `AMAZON_LOOKUP=on` (an environment variable, or a `[vars]` entry), the link lookup reads an Amazon `/dp/` product page and returns its name, main picture and price. The picture is the address on Amazon's own server; the site never stores it. Amazon's terms don't allow automatic reading of its pages, so this is off by default, and Amazon may block a server that does it often. When it fails you get the name from the address and a note. The hosted site has it on.
+
+**Importing a wishlist.** The editor's "Have an Amazon wishlist?" box calls `/api/amazon-list?url=<shared list link>` (limited to 10 a day per visitor). It reads the list page and its "show more" pages (up to 10 pages or 100 gifts) and returns each gift's short name, `/dp/` link, picture and price. Importing the same list again only adds new gifts, matched by Amazon product code. The list must be shared, not private. `src/amazon-list.js` holds the parser, tested on made-up pages in `test/amazon-list.test.mjs`.
 
 ## Affiliate links (optional)
 

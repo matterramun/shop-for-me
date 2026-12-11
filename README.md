@@ -18,7 +18,7 @@ Bring your AI agent, get one good-looking link, and let friends and family shop 
 2. You get two links: one to share, and one for you that hides who is getting what, so gifts stay a surprise.
 3. People tap **I'll get this**, so nobody buys the same gift twice.
 
-Chatbots that can't publish for you give you a list to paste into the editor. Your agent can also check your Amazon list now and then and mark gifts that were bought there.
+Have an Amazon wishlist? Paste its link into the editor and it brings in every gift with its real link, picture and price, no chatbot needed. Chatbots that can't publish for you give you a list to paste into the editor. Your agent can also check your Amazon list now and then and mark gifts that were bought there.
 
 ## Run your own copy
 
@@ -45,7 +45,7 @@ Then:
 | `ADMIN_KEY` | Any long random text. Opens your private inbox for feedback and reports at `/inbox#<ADMIN_KEY>`, and lets you remove reported lists. Optional but recommended. |
 | `DB_FILE` | Where the database lives. Default: `data/dev.sqlite` in the project folder. |
 | `TRUST_PROXY` | Set to `1` when a reverse proxy is in front, so daily limits count each visitor separately instead of counting the proxy as one visitor. Don't set it when visitors reach the program directly. |
-| `AMAZON_LOOKUP` | `on` lets the link lookup read an Amazon product page for its name, picture and price. Amazon's terms don't allow automatic reading of its pages, so it is off by default. It can also be blocked from some servers. |
+| `AMAZON_LOOKUP` | `on` lets the link lookup read an Amazon product page, and the editor import a shared Amazon wishlist, for names, pictures and prices. Amazon's terms don't allow automatic reading of its pages, so it is off by default. It can also be blocked from some servers. |
 | `AMAZON_TAG` | Optional. Your Amazon Associates tag. Empty means no affiliate links (the hosted site doesn't use any). |
 | `APPROX_PRICES` | `on` shows rounded "About $40" prices on Amazon gifts when a tag is set. Amazon's rules don't allow this, so the default is off. |
 

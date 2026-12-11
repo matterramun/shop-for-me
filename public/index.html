@@ -15,8 +15,8 @@
     <div class="wrap home">
       <h1>🎁 Shop For Me!</h1>
       <h2>Your wishlist shouldn't have to live in (or look as ugly as) Amazon.</h2>
-      <p class="lede">Bring your AI agent, get one good-looking link, and let friends and family shop for you. No accounts needed.</p>
-      <p class="hero-actions"><a class="hero-link" href="/edit">Make a list</a> <a class="hero-link" href="/l/demo">See a sample →</a></p>
+      <p class="lede">Get one good-looking link, and let friends and family shop for you. No accounts needed.</p>
+      <p class="hero-actions"><a class="hero-link" href="#start">Make a list</a> <a class="hero-link" href="/l/demo">See a sample →</a></p>
     </div>
   </header>
 
@@ -26,19 +26,47 @@
       <ul id="my-lists"></ul>
     </section>
 
-    <h2>Give this to your agent</h2>
-    <div class="prompt">
-      <code id="prompt"></code>
-      <button type="button" class="primary" id="copy">Copy</button>
-    </div>
-    <p>Chatbot can't open links? <button type="button" class="link" id="copy-guide">Copy the full instructions</button> and paste them into the chat instead.</p>
+    <h2 id="start">Pick how to start</h2>
+    <div class="ways">
+      <section class="way" aria-labelledby="way-import">
+        <h3 id="way-import"><span aria-hidden="true">📥</span> Import your Amazon wishlist</h3>
+        <p>The quickest way if you already have a list. Every gift comes in with its link, picture and price. The list needs to be shared, not private.</p>
+        <form id="import-form" class="copy-row">
+          <input id="import-url" type="url" required maxlength="600" placeholder="https://www.amazon.com/hz/wishlist/ls/…" aria-label="Your Amazon wishlist link">
+          <button type="submit" class="primary">Import</button>
+        </form>
+        <details class="share-help">
+          <summary>My list is private. How do I share it?</summary>
+          <ol>
+            <li>On Amazon, open your list (<b>Account &amp; Lists</b>, then <b>Your Lists</b>).</li>
+            <li>Select the three dots <b>⋯</b>, then <b>Manage list</b>.</li>
+            <li>Set <b>Privacy</b> to <b>Public</b> (we can't sign in, so a private or invite-only list can't be read), then <b>Save</b>.</li>
+            <li>Use <b>Share</b> and <b>Copy link</b>, and paste the link above.</li>
+          </ol>
+          <p>Not sure it worked? Open the link in a private or incognito window. If you can see your gifts, so can we. Once you've imported, you can set the list back to <b>Private</b>: the gifts are copied here. Amazon's menu names can differ a little.</p>
+        </details>
+      </section>
 
-    <p>If your chatbot can't publish for you, it'll give you a list to <a href="/edit#paste">paste here</a>.</p>
-    <p>No agent? <a href="/edit">Build your list by hand</a>.</p>
+      <section class="way" aria-labelledby="way-agent">
+        <h3 id="way-agent"><span aria-hidden="true">🤖</span> Ask your AI agent</h3>
+        <p>ChatGPT, Claude, Gemini or any other. Give it this and it builds the list for you.</p>
+        <div class="prompt">
+          <code id="prompt"></code>
+          <button type="button" class="primary" id="copy">Copy</button>
+        </div>
+        <p class="small">Chatbot can't open links? <button type="button" class="link" id="copy-guide">Copy the full instructions</button> and paste them into the chat instead. If it can't publish for you, it'll give you a list to <a href="/edit#paste">paste here</a>.</p>
+      </section>
+
+      <section class="way" aria-labelledby="way-hand">
+        <h3 id="way-hand"><span aria-hidden="true">✍️</span> Build it by hand</h3>
+        <p>Add gifts one at a time. Paste a product link and we'll fill in the name, picture and price.</p>
+        <p><a class="button" href="/edit">Start a blank list</a></p>
+      </section>
+    </div>
 
     <h2>What happens next</h2>
     <ol>
-      <li><b>Tell it what you want.</b> Ideas, links, or your old Amazon list.</li>
+      <li><b>Add your gifts.</b> Import them, ask your agent, or type them in.</li>
       <li><b>Get two links.</b> One to share, and one for you that keeps gifts a surprise. No peeking!</li>
       <li><b>Send it.</b> People tap <em>I'll get this</em>, so nobody buys the same thing twice.</li>
       <li><b>Keep it in sync.</b> Ask your agent to check your Amazon list now and then, in case someone bought a gift there without tapping <em>I'll get this</em>.</li>

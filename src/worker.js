@@ -3,6 +3,7 @@
 import { amazonIds, withAffiliate } from './affiliate.js';
 import { agentGuide } from './agent-guide.js';
 import { amazonProducts } from './amazon.js';
+import { readWishlist } from './amazon-list.js';
 import { preview } from './preview.js';
 import { addPhoto, keepPhotos, showPhoto } from './photos.js';
 import { cleanList, Invalid, PHOTO } from './validate.js';
@@ -10,7 +11,7 @@ import { cleanList, Invalid, PHOTO } from './validate.js';
 const MAX_LIST_BYTES = 200_000;
 const MAX_CONTRIBUTORS = 30;
 // Per visitor, per day.
-export const DAILY_LIMITS = { create: 10, preview: 100, report: 5, photo: 50, feedback: 5 };
+export const DAILY_LIMITS = { create: 10, preview: 100, report: 5, photo: 50, feedback: 5, wishlist: 10 };
 
 const json = (status, body) => new Response(JSON.stringify(body), {
   status,
@@ -206,6 +207,12 @@ async function route(request, env) {
   if (path === '/api/preview') {
     if (!(await withinLimit(request, env, 'preview'))) return tooMany();
     return json(200, await preview(env, url.searchParams.get('url') ?? ''));
+  }
+
+  if (path === '/api/amazon-list') {
+    if (env.AMAZON_LOOKUP !== 'on') return json(403, { error: "Importing an Amazon list isn't turned on on this site." });
+    if (!(await withinLimit(request, env, 'wishlist'))) return tooMany();
+    return json(200, await readWishlist(env, url.searchParams.get('url') ?? ''));
   }
 
   if (path === '/api/feedback') {

@@ -272,3 +272,20 @@ footer .kofi { height: 1em; width: auto; vertical-align: -.15em; margin-left: .1
 .swatch[data-c="brown"] .dot { background: var(--c-brown); }
 .swatch[data-c="charcoal"] .dot { background: var(--c-charcoal); }
 .home p .link { font-size: inherit; font-family: inherit; cursor: pointer; }
+
+/* Home: three ways to start */
+.ways { display: grid; gap: 14px; }
+.way { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px; }
+.way h3 { margin: 0 0 6px; font: 650 20px/1.25 var(--serif); }
+.way p { margin: 6px 0 10px; }
+.way .small { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+.way .prompt { background: var(--bg); }
+.way .copy-row input { flex: 1 1 auto; }
+.button { display: inline-block; background: var(--pine); color: var(--pine-ink); border-radius: 10px; padding: 9px 16px; font-weight: 600; text-decoration: none; }
+.button:hover { filter: brightness(1.1); }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.share-help { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.share-help summary { cursor: pointer; color: var(--pine); text-decoration: underline; }
+.share-help ol { margin: 8px 0; padding-left: 22px; }
+.share-help li { margin: 3px 0; }

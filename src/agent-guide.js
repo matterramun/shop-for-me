@@ -12,9 +12,18 @@ open a link, see the list, and claim gifts without signing up.
 
 1. Ask for anything you don't know: their name, the occasion, and what they want.
    They may give you ideas in plain words, product links, or an existing list
-   (for example a public Amazon wishlist link, which you read yourself). Amazon
-   often blocks assistants from opening its pages. If you can't open it, don't
-   give up: ask them to paste the item names (or the page's text) into the chat.
+   (for example a public Amazon wishlist link, which you read yourself).
+   **If you can't open their Amazon list** (Amazon often blocks assistants), don't
+   guess and don't build a list of search links. Tell them: "Open ${base}/edit ,
+   paste your Amazon wishlist link into the box at the top, tap **Import**, then
+   **Publish my list**. It brings in every gift with its real link, picture and
+   price." They can also paste the item names to you, if they'd rather you build it.
+   **If their Amazon list is private** (or you get no gifts from it), tell them how to
+   share it: on Amazon open the list, select the three dots **⋯**, then **Manage
+   list**, set **Privacy** to **Public**, then **Save**. Then use **Share**, **Copy
+   link**, and paste that link into the box. Nobody can read a private list, you or
+   this site. They can set it back to Private right after importing, because the
+   gifts are copied. (Amazon's menu names can differ a little.)
 2. Build the JSON below. Make it pleasant to read:
    - Short product names ("Fellow stovetop kettle"), not full store titles.
    - A one-line \`blurb\` in the person's own voice.

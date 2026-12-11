@@ -256,17 +256,20 @@ async function fillPictures(added) {
 
 // Applies a chatbot's list. Gifts already on the list (same id, else same name)
 // are updated with what the chatbot sent; the rest are added. Nothing is removed.
-async function usePasted(pasted) {
+async function usePasted(pasted, ready) {
   $('#paste-error').hidden = true;
   let found;
   const added = [];
   const changed = [];
   try {
-    found = readPasted(pasted);
+    found = ready ?? readPasted(pasted);
     const byId = new Map(items.filter((i) => i.id).map((i) => [i.id, i]));
     const byName = new Map(items.filter((i) => i.name).map((i) => [i.name.toLowerCase(), i]));
+    // The same Amazon product, even if it has been renamed since.
+    const asinOf = (item) => item.links?.map((l) => l.url.match(/\/dp\/([A-Z0-9]{10})/)?.[1]).find(Boolean);
+    const byAsin = new Map(items.filter(asinOf).map((i) => [asinOf(i), i]));
     for (const sent of found.items) {
-      const have = (sent.id && byId.get(sent.id)) || byName.get(sent.name.toLowerCase());
+      const have = (sent.id && byId.get(sent.id)) || (asinOf(sent) && byAsin.get(asinOf(sent))) || byName.get(sent.name.toLowerCase());
       if (!have) {
         if (sent.got === false) delete sent.got;
         added.push(sent);
@@ -281,7 +284,7 @@ async function usePasted(pasted) {
     }
     if (!added.length && !changed.length) throw new Error('Nothing in that is new or different from your list.');
   } catch (error) {
-    $('#paste-box').hidden = false;
+    if (!ready) $('#paste-box').hidden = false;
     $('#paste-error').textContent = error.message;
     $('#paste-error').hidden = false;
     return;
@@ -357,6 +360,44 @@ $('#paste-button').addEventListener('click', async () => {
   $('#paste-text').focus();
 });
 $('#paste-go').addEventListener('click', () => usePasted($('#paste-text').value));
+
+// Brings in a shared Amazon wishlist: real product links, pictures and prices.
+$('#amazon-go').addEventListener('click', async () => {
+  const input = $('#amazon-url');
+  const error = $('#amazon-error');
+  error.hidden = true;
+  const value = input.value.trim();
+  if (!value) return input.focus();
+  $('#amazon-go').disabled = true;
+  $('#amazon-go').textContent = 'Reading your list…';
+  try {
+    const response = await fetch(`/api/amazon-list?url=${encodeURIComponent(value)}`);
+    const found = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(found.error ?? "Couldn't read that list. Try again in a minute.");
+    const sourceUrl = value.match(/^https:\/\/[^\s?#]+/)?.[0];
+    await usePasted('', { items: found.items.map(({ fullName, ...gift }) => gift), sourceUrl, sourceLabel: 'Amazon wishlist' });
+    input.value = '';
+    if (found.partial) toast('Only the first gifts could be read. You can import again later to add the rest.');
+  } catch (problem) {
+    error.textContent = problem.message;
+    error.hidden = false;
+    $('#amazon-help').open = /private|wishlist link/.test(problem.message); // the usual cause: the list is private
+  } finally {
+    $('#amazon-go').disabled = false;
+    $('#amazon-go').textContent = 'Import';
+  }
+});
+if (location.hash === '#amazon') {
+  // Sent here from the home page with a link: read it straight away.
+  let sent = '';
+  try { sent = sessionStorage.getItem('wishlist.amazon') ?? ''; sessionStorage.removeItem('wishlist.amazon'); } catch { /* none */ }
+  if (sent) {
+    $('#amazon-url').value = sent;
+    $('#amazon-go').click();
+  } else {
+    $('#amazon-url').focus();
+  }
+}
 
 function showLinks() {
   const share = `${location.origin}/l/${listId}`;

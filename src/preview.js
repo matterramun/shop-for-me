@@ -17,7 +17,7 @@ export function publicUrl(value) {
   return url;
 }
 
-async function fetchPage(env, start, headers = { 'User-Agent': 'Mozilla/5.0 (compatible; WishlistPreview/1.0)', Accept: 'text/html' }) {
+export async function fetchPage(env, start, headers = { 'User-Agent': 'Mozilla/5.0 (compatible; WishlistPreview/1.0)', Accept: 'text/html' }) {
   const get = env.fetch ?? fetch;
   let url = start;
   for (let hop = 0; hop < 5; hop++) {
@@ -50,7 +50,7 @@ async function fetchPage(env, start, headers = { 'User-Agent': 'Mozilla/5.0 (com
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-const decode = (text) => text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, code) => {
+export const decode = (text) => text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, code) => {
   if (code[0] !== '#') return ENTITIES[code.toLowerCase()] ?? whole;
   const n = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
   return n <= 0x10ffff ? String.fromCodePoint(n) : whole;
@@ -139,7 +139,7 @@ export function parseAmazon(html) {
   return { name: title.slice(0, 120) || undefined, image, price: amount > 0 && amount < 1e6 ? amount : undefined };
 }
 
-const BROWSER = {
+export const BROWSER = {
   'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
   'Accept-Language': 'en-US,en;q=0.9',
   Accept: 'text/html,application/xhtml+xml',

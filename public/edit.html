@@ -29,6 +29,19 @@
     </section>
 
     <section class="paste" id="paste">
+      <p><b>Have an Amazon wishlist?</b> Paste its link to bring in the gifts, with their pictures and prices. The list must be shared, not private.</p>
+      <span class="copy-row"><input id="amazon-url" type="url" maxlength="600" placeholder="https://www.amazon.com/hz/wishlist/ls/…" aria-label="Amazon wishlist link"><button type="button" class="primary" id="amazon-go">Import</button></span>
+      <p class="form-error" id="amazon-error" role="alert" hidden></p>
+      <details class="share-help" id="amazon-help">
+        <summary>My list is private. How do I share it?</summary>
+        <ol>
+          <li>On Amazon, open your list (<b>Account &amp; Lists</b>, then <b>Your Lists</b>).</li>
+          <li>Select the three dots <b>⋯</b>, then <b>Manage list</b>.</li>
+          <li>Set <b>Privacy</b> to <b>Public</b> (we can't sign in, so a private or invite-only list can't be read), then <b>Save</b>.</li>
+          <li>Use <b>Share</b> and <b>Copy link</b>, and paste the link above.</li>
+        </ol>
+        <p>Not sure it worked? Open the link in a private or incognito window. If you can see your gifts, so can we. Once you've imported, you can set the list back to <b>Private</b>: the gifts are copied here. Amazon's menu names can differ a little.</p>
+        </details>
       <p><b>Got a list from ChatGPT or another chatbot?</b></p>
       <div><button type="button" class="ghost" id="paste-button">Paste my list</button></div>
       <div class="paste-box" id="paste-box" hidden>

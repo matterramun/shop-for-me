@@ -38,6 +38,13 @@ guideButton.addEventListener('click', async () => {
   }
 });
 
+// Import an Amazon wishlist: hand the link to the editor, which reads the list.
+document.querySelector('#import-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  try { sessionStorage.setItem('wishlist.amazon', document.querySelector('#import-url').value.trim()); } catch { /* the editor box is still there */ }
+  location.assign('/edit#amazon');
+});
+
 let mine = [];
 try { mine = JSON.parse(localStorage.getItem('wishlist.mine')) ?? []; } catch { /* nothing saved */ }
 for (const { id, key, title } of mine) {
