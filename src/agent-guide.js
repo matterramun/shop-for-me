@@ -44,6 +44,11 @@ open a link, see the list, and claim gifts without signing up.
    Never leave a product with no link, and never tell the person to add links
    themselves. (Open-ended wishes like "any mystery novel" or "a pottery class"
    don't need one.)
+   **Also look for at least one link that isn't Amazon** for each gift: the maker's
+   own page or another shop that sells it. Add it as a second link, after the
+   Amazon one, so shoppers can compare. Search the web for the product name. If you
+   can't find a real page that isn't Amazon, leave it out: never invent an address
+   and never add a search link for another shop. (Open-ended wishes don't need it.)
 4. **Prices:** use a price the person's own list shows (a pasted Amazon wishlist
    does), or one you saw on a product page you opened. Give it as \`price\`, a plain
    number like 49.99. The site decides what to show. Never invent a price you

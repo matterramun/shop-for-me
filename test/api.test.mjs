@@ -175,3 +175,9 @@ test('the agent guide gives a fallback link when product pages cannot be opened'
   assert.doesNotMatch(text, /Only use links you have actually opened/);
   assert.match(text, /never tell the person to add links/i);
 });
+
+test('the agent guide asks for a non-Amazon link too, without inventing one', async () => {
+  const text = await (await worker.fetch(new Request('https://wish.test/agent.md'), env())).text();
+  assert.match(text, /at least one link that isn't Amazon/);
+  assert.match(text, /never invent an address/);
+});
