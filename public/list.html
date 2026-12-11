@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Wishlist</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="kicker" id="occasion"></p>
+      <h1 id="title">Loading…</h1>
+      <p class="lede" id="message">Thanks for looking! Anything here would make me happy.</p>
+      <p id="source" hidden><a class="hero-link" target="_blank" rel="noopener noreferrer"></a></p>
+      <ol class="steps" id="steps">
+        <li><b>Pick</b> something and tap <em>I'll get this</em>, so nobody else buys it.</li>
+        <li><b>Buy</b> it from whichever shop you like.</li>
+        <li><b>Surprise me.</b> Changed your mind? Just tap <em>Undo</em>.</li>
+      </ol>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <p class="banner" id="banner" hidden></p>
+  </div>
+
+  <nav class="toolbar" aria-label="Find a gift">
+    <div class="wrap">
+      <div class="controls">
+        <input id="search" type="search" placeholder="Search gifts…" aria-label="Search gifts">
+        <select id="price" aria-label="Price range">
+          <option value="">Any price</option>
+          <option value="0-30">Under $30</option>
+          <option value="30-75">$30 – $75</option>
+          <option value="75-150">$75 – $150</option>
+          <option value="150-100000">$150 and up</option>
+        </select>
+        <select id="sort" aria-label="Sort">
+          <option value="">Category</option>
+          <option value="low">Cheapest first</option>
+          <option value="high">Priciest first</option>
+        </select>
+        <label class="check" id="open-only-label"><input id="open-only" type="checkbox"> Hide taken</label>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+    </div>
+  </nav>
+
+  <main class="wrap" id="list" aria-live="polite">
+    <noscript>This list needs JavaScript to display.</noscript>
+  </main>
+
+  <footer class="wrap">
+    <p>Prices are approximate and may have changed. <a href="/">Make your own wishlist</a>.</p>
+    <p class="disclosure" id="price-note" hidden></p>
+    <p class="disclosure" id="affiliate-note" hidden>Buying through these Amazon links helps keep this site free.</p>
+    <p><button class="link" id="owner-toggle" type="button"></button></p>
+    <p><a id="feedback-link" href="/feedback" target="_blank" rel="noopener">Send feedback about this site</a></p>
+    <p><a href="https://ko-fi.com/matterramun" target="_blank" rel="noopener">Buy the site's maker a coffee on Ko-fi</a> <img class="kofi" src="/kofi.png" alt="" width="20" height="16"></p>
+    <p><button class="link" id="report" type="button" hidden>Report this list</button></p>
+  </footer>
+
+  <button class="picks-button" id="picks-button" type="button" hidden></button>
+
+  <dialog id="name-dialog">
+    <form method="dialog">
+      <h2>Who's this from?</h2>
+      <p>Other shoppers see this name so you don't double up. I won't peek.</p>
+      <input id="name-input" required maxlength="40" autocomplete="name" placeholder="Your name">
+      <div class="dialog-actions">
+        <button type="button" class="ghost" data-close>Cancel</button>
+        <button type="submit" class="primary" id="name-submit">I'll get it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="picks-dialog">
+    <h2>Your gifts</h2>
+    <p id="name-line" hidden>Shopping as <b id="my-name"></b>. <button class="link" id="change-name" type="button">Change name</button></p>
+    <ul id="picks-list"></ul>
+    <div class="dialog-actions">
+      <button type="button" class="ghost" id="copy-picks">Copy as text</button>
+      <button type="button" class="primary" data-close autofocus>Done</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="/celebrate.js"></script>
+  <script src="/list.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Cloudflare settings. See "Put it online" in README.md.
+name = "wishlist"
+main = "src/worker.js"
+compatibility_date = "2026-10-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[vars]
+# Your Amazon Associates tag, like "yourname-20". Empty means links are left alone.
+AMAZON_TAG = ""
+# "on" shows a rounded price ("About $40") on Amazon gifts while the Amazon API
+# isn't set up. Amazon's program rules don't allow this, so it is off by default.
+APPROX_PRICES = "off"
+# Amazon API keys, once you qualify. Both are secrets:
+#   npx wrangler secret put AMAZON_CLIENT_ID
+#   npx wrangler secret put AMAZON_CLIENT_SECRET
+# The key for removing reported lists is a secret: npx wrangler secret put ADMIN_KEY
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wishlist"
+database_id = "fc15d23e-b977-4f5e-8f5d-06e5a3778949"

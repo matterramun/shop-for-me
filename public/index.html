@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A wishlist worth sharing</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-theme="simple">
+  <header class="hero">
+    <div class="wrap home">
+      <h1>🎁 Shop For Me!</h1>
+      <h2>Your wishlist shouldn't have to live in (or look as ugly as) Amazon.</h2>
+      <p class="lede">Bring your AI agent, get one good-looking link, and let friends and family shop for you. No accounts needed.</p>
+      <p class="hero-actions"><a class="hero-link" href="/edit">Make a list</a> <a class="hero-link" href="/l/demo">See a sample →</a></p>
+    </div>
+  </header>
+
+  <main class="wrap home">
+    <section id="mine" hidden>
+      <h2>Your lists on this device</h2>
+      <ul id="my-lists"></ul>
+    </section>
+
+    <h2>Give this to your agent</h2>
+    <div class="prompt">
+      <code id="prompt"></code>
+      <button type="button" class="primary" id="copy">Copy</button>
+    </div>
+
+    <p>If your chatbot can't publish for you, it'll give you a list to <a href="/edit#paste">paste here</a>.</p>
+    <p>No agent? <a href="/edit">Build your list by hand</a>.</p>
+
+    <h2>What happens next</h2>
+    <ol>
+      <li><b>Tell it what you want.</b> Ideas, links, or your old Amazon list.</li>
+      <li><b>Get two links.</b> One to share, and one for you that keeps gifts a surprise. No peeking!</li>
+      <li><b>Send it.</b> People tap <em>I'll get this</em>, so nobody buys the same thing twice.</li>
+      <li><b>Keep it in sync.</b> Ask your agent to check your Amazon list now and then, in case someone bought a gift there without tapping <em>I'll get this</em>.</li>
+    </ol>
+
+    <p class="funding">This site is free. To cover hosting, we use Amazon affiliate links. As an Amazon Associate I earn from qualifying purchases. You can also <a href="https://ko-fi.com/matterramun">buy me a coffee on Ko-fi</a> <img class="kofi" src="/kofi.png" alt="" width="20" height="16"></p>
+    <p><a href="/feedback">Send feedback or suggest a feature</a></p>
+  </main>
+
+  <script src="/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Edit your wishlist</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-theme="simple">
+  <header class="hero compact">
+    <div class="wrap home">
+      <p><a class="hero-link" href="/">← Home</a></p>
+      <h1 id="heading">Make your wishlist</h1>
+    </div>
+  </header>
+
+  <main class="wrap home">
+    <section class="links-panel" id="links" hidden>
+      <h2>Your links</h2>
+      <label>Send this to friends and family <span class="copy-row"><input id="share-url" readonly><button type="button" class="ghost" data-copy="share-url">Copy</button></span></label>
+      <label>For you: hides who's getting what <span class="copy-row"><input id="owner-url" readonly><button type="button" class="ghost" data-copy="owner-url">Copy</button></span></label>
+      <label>Private: edit your list <span class="copy-row"><input id="edit-url" readonly><button type="button" class="ghost" data-copy="edit-url">Copy</button></span></label>
+      <p><b>Save the edit link.</b> It can't be reset if you lose it. <a id="email-links">Email these links to yourself</a>.</p>
+    </section>
+
+    <section class="paste" id="paste">
+      <p><b>Got a list from ChatGPT or another chatbot?</b></p>
+      <div><button type="button" class="ghost" id="paste-button">Paste my list</button></div>
+      <div class="paste-box" id="paste-box" hidden>
+        <textarea id="paste-text" rows="5" aria-label="Your chatbot's list" placeholder="Paste what your chatbot gave you here"></textarea>
+        <div><button type="button" class="primary" id="paste-go">Add these gifts</button></div>
+      </div>
+      <p class="form-error" id="paste-error" role="alert" hidden></p>
+      <div id="copy-row" hidden>
+        <p><b>Want your chatbot to change this list?</b> It can't send requests itself, so copy your list to it, then paste its answer back with <b>Paste my list</b>. Gifts that changed are updated and new ones added. Nothing is removed.</p>
+        <div><button type="button" class="ghost" id="copy-list">Copy my list for my chatbot</button></div>
+        <textarea id="copy-text" rows="5" readonly hidden aria-label="Your list, to copy"></textarea>
+      </div>
+    </section>
+
+    <form id="form">
+      <div class="fields">
+        <label>List name <input id="title" required maxlength="80" placeholder="Sam's Wishlist"></label>
+        <label>Occasion <input id="occasion" maxlength="60" placeholder="Birthday"></label>
+        <label>Style
+          <select id="theme">
+            <option value="simple">Simple</option>
+            <option value="birthday">Birthday</option>
+            <option value="holiday">Holiday</option>
+          </select>
+        </label>
+        <label class="full">A note to shoppers <input id="message" maxlength="300" placeholder="Thanks for looking!"></label>
+      </div>
+
+      <h2>Gifts</h2>
+      <ol class="edit-items" id="items"></ol>
+
+      <div class="add">
+        <input id="new-link" type="url" placeholder="Paste a product link" aria-label="Product link">
+        <button type="button" class="primary" id="add-link">Add</button>
+        <button type="button" class="ghost" id="add-blank">Add without a link</button>
+      </div>
+
+      <p class="form-error" id="error" role="alert" hidden></p>
+      <div class="save-row">
+        <button type="submit" class="primary" id="save">Publish my list</button>
+        <button type="button" class="link" id="delete" hidden>Delete this list</button>
+      </div>
+    </form>
+
+    <p class="funding">Something broken or missing? <a href="/feedback?from=/edit" target="_blank" rel="noopener">Tell us</a>.</p>
+  </main>
+
+  <template id="item-template">
+    <li class="edit-item">
+      <img alt="" referrerpolicy="no-referrer" hidden>
+      <div class="edit-fields">
+        <label class="full">Gift <input data-field="name" required maxlength="120"></label>
+        <label>Price ($) <input data-field="price" type="number" min="0" max="999999" step="0.01"></label>
+        <label>Link <input data-field="url" type="url" maxlength="600"></label>
+        <div class="full photo-row">
+          <label class="ghost upload"><span>Add your own photo</span><input type="file" accept="image/*" data-photo></label>
+          <button type="button" class="link" data-no-photo hidden>Remove photo</button>
+        </div>
+        <details class="full">
+          <summary>More</summary>
+          <div class="edit-fields">
+            <label class="full">Why you want it <input data-field="blurb" maxlength="300"></label>
+            <label>Category <input data-field="category" maxlength="60" placeholder="Kitchen"></label>
+            <label>"Pick one" group <input data-field="group" maxlength="80" placeholder="Same name = either will do"></label>
+            <label class="full">Picture link <input data-field="image" type="url" maxlength="600"></label>
+            <label class="full check"><input data-field="shared" type="checkbox"> Several people can chip in</label>
+          </div>
+        </details>
+        <p class="hint full" hidden></p>
+        <p class="hint got-note full" hidden>✓ Marked as got. Shoppers see it as already covered, and can't pick it.</p>
+      </div>
+      <div class="item-tools">
+        <button type="button" class="ghost" data-got>Got it</button>
+        <button type="button" class="ghost" data-move="-1" aria-label="Move up">↑</button>
+        <button type="button" class="ghost" data-move="1" aria-label="Move down">↓</button>
+        <button type="button" class="link" data-remove>Remove</button>
+      </div>
+    </li>
+  </template>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/import.js"></script>
+  <script src="/edit.js"></script>
+</body>
+</html>

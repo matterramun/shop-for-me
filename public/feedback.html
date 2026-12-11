@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Send feedback</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-theme="simple">
+  <header class="hero compact">
+    <div class="wrap home">
+      <p><a class="hero-link" href="/">← Home</a></p>
+      <h1>Tell us what you think</h1>
+    </div>
+  </header>
+
+  <main class="wrap home">
+    <form id="form" class="feedback">
+      <label>Ideas, problems, anything
+        <textarea id="message" required maxlength="2000" rows="6" placeholder="It would be great if…"></textarea>
+      </label>
+      <label>Your email, if you'd like a reply (optional)
+        <input id="contact" type="email" maxlength="200" autocomplete="email">
+      </label>
+      <p class="form-error" id="error" role="alert" hidden></p>
+      <div><button type="submit" class="primary" id="send">Send</button></div>
+    </form>
+    <p id="thanks" role="status" hidden>Thank you! Your feedback was sent.</p>
+  </main>
+
+  <script src="/feedback.js"></script>
+</body>
+</html>

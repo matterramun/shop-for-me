@@ -1,0 +1,16 @@
+{
+  "name": "shop-for-me",
+  "description": "Shop For Me!: an accountless wishlist that your AI agent can fill in.",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev/serve.mjs",
+    "start": "node dev/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Sam's Wishlist",
+  "occasion": "30th Birthday",
+  "message": "This is a sample list. Tap “I'll get this” to see what happens.",
+  "theme": "birthday",
+  "items": [
+    { "name": "Gooseneck pour-over kettle", "category": "Kitchen", "group": "Better coffee at home", "glyph": "🫖", "price": 45, "blurb": "For slow Sunday coffee." },
+    { "name": "Hand coffee grinder", "category": "Kitchen", "group": "Better coffee at home", "glyph": "☕", "price": 60, "blurb": "Quiet enough to use before anyone's up." },
+    { "name": "Cast iron skillet", "category": "Kitchen", "glyph": "🍳", "price": 30, "blurb": "Twelve inch, the plain kind." },
+    { "name": "A good mystery novel", "category": "Books", "glyph": "📚", "price": 18, "blurb": "Your favourite one. Write something inside the cover." },
+    { "name": "Library tote bag", "category": "Books", "glyph": "👜", "price": 22, "blurb": "Sturdy, for too many books at once." },
+    { "name": "Wool hiking socks", "category": "Outdoors", "glyph": "🧦", "price": 24, "blurb": "Warm ones.", "options": ["Size: L"] },
+    { "name": "Camping hammock", "category": "Outdoors", "glyph": "🏕️", "price": 40, "blurb": "With the tree straps." },
+    { "name": "Pottery class", "category": "Big wishes", "glyph": "🏺", "price": 180, "blurb": "A six-week beginner course. Chip in any amount.", "shared": true }
+  ]
+}
