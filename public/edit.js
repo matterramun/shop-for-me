@@ -132,6 +132,37 @@ function itemElement(item) {
     showPicture();
   });
 
+  // Picture and price from another shop's page, kept as an extra link on the gift.
+  const findInput = element.querySelector('[data-find]');
+  const findButton = element.querySelector('[data-find-go]');
+  findButton.addEventListener('click', async () => {
+    let value = findInput.value.trim();
+    if (!value) return findInput.focus();
+    if (!/^https?:\/\//i.test(value)) value = `https://${value}`;
+    showError('');
+    findButton.disabled = true;
+    findButton.textContent = 'Looking…';
+    try {
+      const response = await fetch(`/api/preview?url=${encodeURIComponent(value)}`);
+      const found = await response.json();
+      if (!response.ok) return showError(found.error);
+      if (isAmazon(found.url)) return showError("Amazon pages can't be read. Paste the maker's own page, or a shop that sells it.");
+      if (!found.image && found.price === undefined) return showError(found.note ?? "Couldn't find a picture or price on that page.");
+      if (found.image) item.image = found.image;
+      if (found.price !== undefined && item.price === undefined) item.price = found.price;
+      item.links ??= [];
+      if (!item.links.some((l) => l.url === found.url) && item.links.length < 5) item.links.push({ store: found.store, url: found.url });
+      hints.set(item, `${found.image ? 'Picture' : 'Price'} found on ${found.store}. Check it.`);
+      dirty = true;
+      render();
+    } catch {
+      showError("Couldn't look that up. Check the address and try again.");
+    } finally {
+      findButton.disabled = false;
+      findButton.textContent = 'Find';
+    }
+  });
+
   const hint = element.querySelector('.hint');
   hint.textContent = hints.get(item) ?? '';
   hint.hidden = !hints.has(item);
@@ -254,10 +285,14 @@ async function usePasted(pasted) {
     $('#paste-error').hidden = false;
     return;
   }
+  // A pasted gift with no link would be impossible to buy: point it at an Amazon search.
+  const noLink = new Set(added.filter((i) => !i.links.length));
+  for (const item of noLink) item.links = [{ store: 'Amazon', url: `https://www.amazon.com/s?k=${encodeURIComponent(item.name).replace(/%20/g, '+')}` }];
   for (const field of ['title', 'occasion', 'message']) {
     if (found[field] && !$(`#${field}`).value) $(`#${field}`).value = found[field];
   }
   if (found.theme && !listId) $('#theme').value = found.theme;
+  if (found.color && !chosenColor()) showColor(found.color);
   items = [...items.filter((i) => i.name || i.links?.length), ...added];
   dirty = true;
   $('#paste-box').hidden = true;
@@ -266,7 +301,7 @@ async function usePasted(pasted) {
   await fillPictures(added);
   for (const item of changed) hints.set(item, 'Updated from your chatbot. Check it.');
   for (const item of added) {
-    if (!item.links.length) hints.set(item, 'No link yet. Add one so people can buy it.');
+    if (noLink.has(item)) hints.set(item, 'Linked to an Amazon search. Swap in the exact product link, or remove it if it can\'t be bought.');
     else if (!item.image) hints.set(item, 'No picture found. You can add your own photo.');
   }
   render();
@@ -332,6 +367,18 @@ function showLinks() {
   $('#delete').hidden = false;
 }
 
+// The header color. Picking one also recolors this page's own header as a preview.
+const chosenColor = () => document.querySelector('input[name="color"]:checked')?.value ?? '';
+function showColor(color) {
+  const radio = document.querySelector(`input[name="color"][value="${color}"]`) ?? document.querySelector('input[name="color"][value=""]');
+  radio.checked = true;
+  if (color) document.body.dataset.color = color;
+  else delete document.body.dataset.color;
+}
+for (const radio of document.querySelectorAll('input[name="color"]')) {
+  radio.addEventListener('change', () => showColor(chosenColor()));
+}
+
 async function save(event) {
   event.preventDefault();
   showError('');
@@ -340,6 +387,7 @@ async function save(event) {
     title: $('#title').value,
     occasion: $('#occasion').value,
     theme: $('#theme').value,
+    color: chosenColor() || undefined,
     message: $('#message').value,
     items,
   };
@@ -383,6 +431,7 @@ async function load() {
   }
   const { list } = await response.json();
   for (const field of ['title', 'occasion', 'theme', 'message']) $(`#${field}`).value = list[field] ?? '';
+  showColor(list.color ?? '');
   source = { sourceUrl: list.sourceUrl, sourceLabel: list.sourceLabel };
   items = list.items;
   $('#copy-row').hidden = false;

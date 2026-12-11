@@ -159,3 +159,19 @@ test('clientIp: the connection address, or the last X-Forwarded-For entry behind
   assert.equal(clientIp(req, true), '203.0.113.9');
   assert.equal(clientIp({ headers: {}, socket: { remoteAddress: '10.0.0.1' } }, true), '10.0.0.1');
 });
+
+test('/agent.md is plain text, so chatbot fetch tools that reject markdown still read it', async () => {
+  const response = await worker.fetch(new Request('https://wish.test/agent.md'), env());
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /^text\/plain/);
+  assert.match(await response.text(), /Read this whole file/);
+});
+
+test('the agent guide gives a fallback link when product pages cannot be opened', async () => {
+  const text = await (await worker.fetch(new Request('https://wish.test/agent.md'), env())).text();
+  assert.match(text, /If you can't get a real page, use an Amazon search link/);
+  assert.match(text, /Try to find the real\s+product page first/);
+  assert.match(text, /amazon\.com\/s\?k=/);
+  assert.doesNotMatch(text, /Only use links you have actually opened/);
+  assert.match(text, /never tell the person to add links/i);
+});

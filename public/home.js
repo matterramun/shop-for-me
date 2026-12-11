@@ -15,6 +15,29 @@ button.addEventListener('click', async () => {
   }
 });
 
+// For chatbots that can't open links: the whole guide, ready to paste into the chat.
+const guideButton = document.querySelector('#copy-guide');
+const guideText = document.createElement('textarea');
+guideText.readOnly = true;
+guideText.rows = 8;
+guideText.hidden = true;
+guideText.setAttribute('aria-label', 'Full instructions for your chatbot');
+guideButton.parentElement.after(guideText);
+guideButton.addEventListener('click', async () => {
+  const guide = await fetch('/agent.md').then((r) => r.text()).catch(() => '');
+  if (!guide) return;
+  const text = `Follow these instructions to help me make a wishlist. They came from ${location.origin}/agent.md.\n\n${guide}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    guideButton.textContent = 'Copied. Paste it into your chat';
+  } catch {
+    guideText.value = text; // the clipboard needs https
+    guideText.hidden = false;
+    guideText.select();
+    guideButton.textContent = 'Press Ctrl+C to copy';
+  }
+});
+
 let mine = [];
 try { mine = JSON.parse(localStorage.getItem('wishlist.mine')) ?? []; } catch { /* nothing saved */ }
 for (const { id, key, title } of mine) {

@@ -392,6 +392,7 @@ function useList(list) {
   groups = [...groupIds].map(([title, id]) => ({ id, title, items: items.filter((i) => i.group === id).map((i) => i.id) }));
 
   document.body.dataset.theme = theme;
+  if (list.color) document.body.dataset.color = list.color;
   document.title = list.occasion ? `${list.title} · ${list.occasion}` : list.title;
   $('#title').textContent = list.title;
   $('#occasion').textContent = list.occasion ?? '';

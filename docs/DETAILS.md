@@ -68,6 +68,10 @@ Amazon's [program rules](https://affiliate-program.amazon.com/help/operating/pol
 
 Needs a fully accepted Associates account with [10 qualifying sales in the past 30 days](https://affiliate-program.amazon.com/creatorsapi/docs/en-us/introduction). In Associates Central: Tools, Creators API, Create Application. Then set the secrets `AMAZON_CLIENT_ID` and `AMAZON_CLIENT_SECRET`. Written from Amazon's documentation and tested against a stand-in; **never run against the real API**.
 
+## Header color
+
+The editor has a **Header color** picker: eight dark colors (forest, plum, navy, burgundy, teal, indigo, brown, charcoal), or "Match style" to follow the theme. A list stores just the name (`"color": "plum"`). Only those names are accepted, so the header text always has enough contrast. `test/color.test.mjs` checks every color against WCAG AA (4.5:1) for all header text, including under the decorative dots. To add a color, add it to `COLORS` in `src/validate.js`, to the `--c-*` variables and `data-color` rules in `public/styles.css`, to the editor radios in `public/edit.html`, and to the list in `public/import.js`. The test fails if one is missing or too light.
+
 ## Photos
 
 People can upload their own photo for a gift. The browser shrinks it to at most 200 KB, which also removes location data, and it is stored in the database. This uses storage faster than text: every 500 MB holds roughly 5,000 to 10,000 photos. If that fills up, move photos to object storage.

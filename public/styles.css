@@ -47,7 +47,7 @@ button { cursor: pointer; }
 /* Header */
 .hero {
   background:
-    radial-gradient(circle at 12% 30%, #ffffff30 0 2px, transparent 3px) 0 0 / 130px 110px,
+    radial-gradient(circle at 12% 30%, #ffffff22 0 2px, transparent 3px) 0 0 / 130px 110px,
     radial-gradient(circle at 70% 75%, #ffffff22 0 1.5px, transparent 2.5px) 0 0 / 90px 130px,
     var(--hero);
   color: #f6f2ea;
@@ -186,6 +186,21 @@ dialog input { width: 100%; }
 body[data-theme="birthday"] { --hero: #46205c; }
 body[data-theme="simple"] { --hero: #1f2d47; }
 
+/* Header colors a list can pick (keep in step with COLORS in src/validate.js).
+   All are dark enough for the header text to pass WCAG AA (4.5:1); test/color.test.mjs checks it. */
+:root {
+  --c-forest: #143d2f; --c-plum: #46205c; --c-navy: #1f2d47; --c-burgundy: #5c1a2b;
+  --c-teal: #0c4046; --c-indigo: #2b2a6b; --c-brown: #4a2c1a; --c-charcoal: #2b2b2e;
+}
+body[data-color="forest"] { --hero: var(--c-forest); }
+body[data-color="plum"] { --hero: var(--c-plum); }
+body[data-color="navy"] { --hero: var(--c-navy); }
+body[data-color="burgundy"] { --hero: var(--c-burgundy); }
+body[data-color="teal"] { --hero: var(--c-teal); }
+body[data-color="indigo"] { --hero: var(--c-indigo); }
+body[data-color="brown"] { --hero: var(--c-brown); }
+body[data-color="charcoal"] { --hero: var(--c-charcoal); }
+
 /* Home page */
 .home { padding: 28px 0 56px; max-width: 720px; }
 .home h2 { font-family: var(--serif); margin: 32px 0 10px; }
@@ -236,3 +251,24 @@ body[data-theme="simple"] { --hero: #1f2d47; }
 .edit-item.got > .edit-fields, .edit-item.got > img { opacity: .6; }
 .funding .kofi { height: 1em; width: auto; vertical-align: -.15em; margin-left: .15em; }
 footer .kofi { height: 1em; width: auto; vertical-align: -.15em; margin-left: .15em; }
+
+/* Editor: header color picker */
+.colors { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
+.colors legend { padding: 0; margin-bottom: 6px; font-size: 14px; color: var(--muted); }
+.colors-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.colors .swatch { position: relative; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px 5px 6px; font-size: 14px; cursor: pointer; }
+.swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.swatch .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); background: var(--bg); display: grid; place-items: center; color: #fff; font-size: 13px; line-height: 1; }
+.colors .swatch:has(input:checked) { border-color: var(--pine); font-weight: 600; }
+.swatch:has(input:checked) .dot::after { content: "✓"; }
+.swatch:has(input:focus-visible) { outline: 3px solid var(--pine); outline-offset: 2px; }
+.swatch[data-c="auto"] .dot { color: var(--ink); }
+.swatch[data-c="forest"] .dot { background: var(--c-forest); }
+.swatch[data-c="plum"] .dot { background: var(--c-plum); }
+.swatch[data-c="navy"] .dot { background: var(--c-navy); }
+.swatch[data-c="burgundy"] .dot { background: var(--c-burgundy); }
+.swatch[data-c="teal"] .dot { background: var(--c-teal); }
+.swatch[data-c="indigo"] .dot { background: var(--c-indigo); }
+.swatch[data-c="brown"] .dot { background: var(--c-brown); }
+.swatch[data-c="charcoal"] .dot { background: var(--c-charcoal); }
+.home p .link { font-size: inherit; font-family: inherit; cursor: pointer; }

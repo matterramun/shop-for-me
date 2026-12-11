@@ -54,6 +54,20 @@
             <option value="holiday">Holiday</option>
           </select>
         </label>
+        <fieldset class="colors full">
+          <legend>Header color</legend>
+          <div class="colors-list">
+          <label class="swatch" data-c="auto"><input type="radio" name="color" value="" checked><span class="dot" aria-hidden="true"></span>Match style</label>
+          <label class="swatch" data-c="forest"><input type="radio" name="color" value="forest"><span class="dot" aria-hidden="true"></span>Forest</label>
+          <label class="swatch" data-c="plum"><input type="radio" name="color" value="plum"><span class="dot" aria-hidden="true"></span>Plum</label>
+          <label class="swatch" data-c="navy"><input type="radio" name="color" value="navy"><span class="dot" aria-hidden="true"></span>Navy</label>
+          <label class="swatch" data-c="burgundy"><input type="radio" name="color" value="burgundy"><span class="dot" aria-hidden="true"></span>Burgundy</label>
+          <label class="swatch" data-c="teal"><input type="radio" name="color" value="teal"><span class="dot" aria-hidden="true"></span>Teal</label>
+          <label class="swatch" data-c="indigo"><input type="radio" name="color" value="indigo"><span class="dot" aria-hidden="true"></span>Indigo</label>
+          <label class="swatch" data-c="brown"><input type="radio" name="color" value="brown"><span class="dot" aria-hidden="true"></span>Brown</label>
+          <label class="swatch" data-c="charcoal"><input type="radio" name="color" value="charcoal"><span class="dot" aria-hidden="true"></span>Charcoal</label>
+          </div>
+        </fieldset>
         <label class="full">A note to shoppers <input id="message" maxlength="300" placeholder="Thanks for looking!"></label>
       </div>
 
@@ -87,6 +101,9 @@
           <label class="ghost upload"><span>Add your own photo</span><input type="file" accept="image/*" data-photo></label>
           <button type="button" class="link" data-no-photo hidden>Remove photo</button>
         </div>
+        <label class="full">Find a picture from the maker's page
+          <span class="copy-row"><input type="url" data-find maxlength="600" placeholder="Paste the maker's or a shop's page for this gift"><button type="button" class="ghost" data-find-go>Find</button></span>
+        </label>
         <details class="full">
           <summary>More</summary>
           <div class="edit-fields">

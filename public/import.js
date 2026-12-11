@@ -16,6 +16,12 @@
     }
   }
 
+  // One emoji, never a word (an agent once sent " spatula").
+  function emoji(value) {
+    const glyph = text(value, 12);
+    return glyph && /\p{Extended_Pictographic}/u.test(glyph) && !/[A-Za-z0-9]/.test(glyph) ? glyph : undefined;
+  }
+
   function amount(value) {
     const n = typeof value === 'string' && value.trim() ? Number(value.replace(/[$,\s]/g, '')) : value;
     return typeof n === 'number' && n >= 0 && n < 1e6 ? n : undefined;
@@ -40,7 +46,7 @@
       price: amount(raw.price),
       priceText: text(raw.priceText, 30),
       image: webUrl(raw.image, true),
-      glyph: text(raw.glyph, 8),
+      glyph: emoji(raw.glyph),
       blurb: text(raw.blurb, 300),
       note: text(raw.note, 300),
       options: Array.isArray(raw.options) ? raw.options.map((o) => text(o, 80)).filter(Boolean).slice(0, 6) : undefined,
@@ -70,6 +76,7 @@
       occasion: text(data.occasion, 60),
       message: text(data.message, 300),
       theme: ['holiday', 'birthday', 'simple'].includes(data.theme) ? data.theme : undefined,
+      color: ['forest', 'plum', 'navy', 'burgundy', 'teal', 'indigo', 'brown', 'charcoal'].includes(data.color) ? data.color : undefined,
       items,
     });
   };

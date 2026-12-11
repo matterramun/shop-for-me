@@ -186,7 +186,7 @@ async function route(request, env) {
   const origin = env.PUBLIC_URL || url.origin;
 
   if (path === '/agent.md') {
-    return new Response(agentGuide(origin), { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
+    return new Response(agentGuide(origin), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' } });
   }
   if (/^\/l\/[a-z0-9-]+$/.test(path)) return env.ASSETS.fetch(new Request(new URL('/list', url)));
 

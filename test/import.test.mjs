@@ -44,3 +44,18 @@ test('keeps a gift\'s id and got flag so a pasted list can update it', () => {
   assert.equal(list.items[1].got, undefined);
   cleanList(list);
 });
+
+test('a glyph must be an emoji: words are dropped when pasted and refused by the server', () => {
+  const list = readPasted('```json\n{"title":"T","items":[{"name":"Spatulas","glyph":" spatula"},{"name":"Curler","glyph":"💇‍♀️"},{"name":"Kettle","glyph":"🫖"}]}\n```');
+  assert.equal(list.items[0].glyph, undefined);
+  assert.equal(list.items[1].glyph, '💇‍♀️');
+  assert.equal(list.items[2].glyph, '🫖');
+  cleanList(list);
+  assert.throws(() => cleanList({ title: 'T', items: [{ name: 'x', glyph: ' spatula' }] }), /glyph must be one emoji/);
+  assert.throws(() => cleanList({ title: 'T', items: [{ name: 'x', glyph: 'A' }] }), /glyph must be one emoji/);
+});
+
+test('prices from a pasted Amazon list survive the import', () => {
+  const list = readPasted('```json\n{"items":[{"name":"Curler","price":49.99,"links":[{"store":"Amazon","url":"https://www.amazon.com/s?k=curler"}]}]}\n```');
+  assert.equal(list.items[0].price, 49.99);
+});

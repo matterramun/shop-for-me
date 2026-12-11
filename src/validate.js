@@ -2,11 +2,17 @@
 // exact field, so the agent can fix it and try again.
 
 export const THEMES = ['holiday', 'birthday', 'simple'];
+// Header colors a list can choose. Only these, so the header text always has enough
+// contrast. The colors themselves are in public/styles.css (checked by a test).
+export const COLORS = ['forest', 'plum', 'navy', 'burgundy', 'teal', 'indigo', 'brown', 'charcoal'];
 export const MAX_ITEMS = 200;
 const MAX_GROUP = 10;
 export const PHOTO = /^\/img\/([a-f0-9]{32})$/; // a photo uploaded to this site
 
 export class Invalid extends Error {}
+
+// A gift's stand-in picture: one emoji, never a word.
+export const isEmoji = (value) => /\p{Extended_Pictographic}/u.test(value) && !/[A-Za-z0-9]/.test(value);
 const fail = (message) => { throw new Invalid(message); };
 
 function object(value, path, allowed) {
@@ -26,6 +32,12 @@ function text(value, path, max, required = false) {
   if (!clean && required) fail(`${path} is required`);
   if (clean.length > max) fail(`${path} is longer than ${max} characters`);
   return clean || undefined;
+}
+
+function emoji(value, path) {
+  const glyph = text(value, path, 12);
+  if (glyph !== undefined && !isEmoji(glyph)) fail(`${path} must be one emoji, like "🫖", not a word. Leave it out if unsure`);
+  return glyph;
 }
 
 function list(value, path, max) {
@@ -56,9 +68,10 @@ const drop = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'item';
 
 export function cleanList(input) {
-  object(input, 'list', ['title', 'occasion', 'message', 'theme', 'sourceUrl', 'sourceLabel', 'items']);
+  object(input, 'list', ['title', 'occasion', 'message', 'theme', 'color', 'sourceUrl', 'sourceLabel', 'items']);
   const theme = input.theme ?? 'simple';
   if (!THEMES.includes(theme)) fail(`theme must be one of: ${THEMES.join(', ')}`);
+  if (input.color !== undefined && !COLORS.includes(input.color)) fail(`color must be one of: ${COLORS.join(', ')}`);
 
   const rawItems = list(input.items, 'items', MAX_ITEMS);
   if (!rawItems.length) fail('items needs at least one entry');
@@ -113,7 +126,7 @@ export function cleanList(input) {
       price: price(raw.price, `${at}.price`),
       priceText: text(raw.priceText, `${at}.priceText`, 30),
       image: PHOTO.test(raw.image) ? raw.image : url(raw.image, `${at}.image`, { httpsOnly: true }),
-      glyph: text(raw.glyph, `${at}.glyph`, 8),
+      glyph: emoji(raw.glyph, `${at}.glyph`),
       blurb: text(raw.blurb, `${at}.blurb`, 300),
       note: text(raw.note, `${at}.note`, 300),
       options: raw.options ? list(raw.options, `${at}.options`, 6).map((o, j) => text(o, `${at}.options[${j}]`, 80, true)) : undefined,
@@ -128,6 +141,7 @@ export function cleanList(input) {
     occasion: text(input.occasion, 'occasion', 60),
     message: text(input.message, 'message', 300),
     theme,
+    color: input.color,
     sourceUrl: url(input.sourceUrl, 'sourceUrl'),
     sourceLabel: text(input.sourceLabel, 'sourceLabel', 60),
     items,

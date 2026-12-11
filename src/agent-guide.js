@@ -12,21 +12,42 @@ open a link, see the list, and claim gifts without signing up.
 
 1. Ask for anything you don't know: their name, the occasion, and what they want.
    They may give you ideas in plain words, product links, or an existing list
-   (for example a public Amazon wishlist link, which you read yourself).
+   (for example a public Amazon wishlist link, which you read yourself). Amazon
+   often blocks assistants from opening its pages. If you can't open it, don't
+   give up: ask them to paste the item names (or the page's text) into the chat.
 2. Build the JSON below. Make it pleasant to read:
    - Short product names ("Fellow stovetop kettle"), not full store titles.
    - A one-line \`blurb\` in the person's own voice.
    - A \`category\` for each item, so similar things sit together.
    - Give items the same \`group\` text when getting any ONE of them is enough.
-3. **Give every product a link** where it can be bought. Without one, nobody can
-   click to buy it. If the person gave you a link, keep it exactly; if not, find
-   the product page. (Open-ended wishes like "any mystery novel" don't need one.)
-4. Pictures and prices: look for the maker's own product page first, even if the
-   person gave you a store link such as Amazon. Use the maker's picture, and add
-   their page as a second link with its \`price\`. Keep the person's store link
-   first. (Pictures and prices copied from Amazon may be hidden by this site.)
-5. Only use links you have actually opened. Never guess a product URL, price or
-   image. Leave a field out if you can't confirm it.
+3. **Give every product a link**, so nobody has to hunt for it. **Try to find the real
+   product page first**, then fall back. Use the first of these that works:
+   1. A link the person gave you. Keep it exactly. (An Amazon link with tracking
+      junk can be trimmed to \`https://www.amazon.com/dp/<10-character code>\`.)
+   2. A product page you can open. Try the Amazon page itself, and also search the
+      web for the product: search results often give the real Amazon \`/dp/\` address
+      or the maker's page even when Amazon blocks you from opening pages. Use only
+      addresses you actually saw.
+   3. **If you can't get a real page, use an Amazon search link.** Put the brand,
+      model and product name in it:
+      \`{"store": "Amazon", "url": "https://www.amazon.com/s?k=Hario+V60+Buono+kettle"}\`.
+      It always works, and it is a search, not a guess.
+   Never leave a product with no link, and never tell the person to add links
+   themselves. (Open-ended wishes like "any mystery novel" or "a pottery class"
+   don't need one.)
+4. **Prices:** use a price the person's own list shows (a pasted Amazon wishlist
+   does), or one you saw on a product page you opened. Give it as \`price\`, a plain
+   number like 49.99. The site decides what to show. Never invent a price you
+   didn't see.
+5. **Pictures:** for each gift, do a quick search for the maker's own page or a shop
+   that sells it, even when the person gave you only an Amazon link. Add that page
+   as a **second** link (keep Amazon first). If you publish yourself, use the picture
+   and price you saw on that page. If the person pastes your list into the editor, it
+   fetches both from that page for you. Pictures copied from Amazon are not allowed. If you can't find
+   a page, give the gift a \`glyph\` (one emoji, never a word) instead.
+   **Never invent** a product page address (such as an Amazon \`/dp/\` code), a price
+   or a picture address. A search link is fine. Don't apologise or list what you
+   couldn't do. Just give the list.
 6. Show the person the items and get their OK, then publish.
 
 ## If you can't send requests
@@ -134,11 +155,13 @@ Content-Type: application/json
 \`\`\`
 
 List fields: \`title\` (required), \`items\` (required), \`occasion\`, \`message\`,
-\`theme\` (\`holiday\`, \`birthday\` or \`simple\`), \`sourceUrl\` and \`sourceLabel\` (a link
+\`theme\` (\`holiday\`, \`birthday\` or \`simple\`), \`color\` (the header color, if they
+ask for one: \`forest\`, \`plum\`, \`navy\`, \`burgundy\`, \`teal\`, \`indigo\`, \`brown\` or \`charcoal\`;
+leave it out to match the theme), \`sourceUrl\` and \`sourceLabel\` (a link
 to the original list, if there is one).
 
 Item fields: \`name\` (required), \`category\`, \`group\`, \`price\` (number),
-\`priceText\` (like "about $40"), \`image\` (https, or an uploaded photo), \`glyph\` (one emoji, used when
+\`priceText\` (like "about $40"), \`image\` (https, or an uploaded photo), \`glyph\` (one emoji, never a word, used when
 there is no image), \`blurb\`, \`note\` (a caveat, like sizing), \`options\` (like
 ["Size: L"]), \`links\` (up to 5 of \`{store, url, price}\`), \`shared\` (true if several
 people can chip in), \`got\` (true once the person has it, or it's been bought for
