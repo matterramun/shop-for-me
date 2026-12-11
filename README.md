@@ -8,9 +8,9 @@ Bring your AI agent, get one good-looking link, and let friends and family shop 
 - **Sample list:** https://wishlist.shopforme.workers.dev/l/demo
 - **Free to use.** If it's useful, you can [buy me a coffee on Ko-fi](https://ko-fi.com/matterramun).
 
-![A sample wishlist with Amazon and other shop links on each gift, and a "pick one" pair of coffee gifts](docs/sample-list.png)
+![A sample wishlist with real products, a photo and price on each gift, Amazon and brand-shop buttons, and a "pick one" pair of coffee gifts](docs/sample-list.png)
 
-*A sample list ([live here](https://wishlist.shopforme.workers.dev/l/demo)). Each gift can link to Amazon and any other shop, and "pick one" groups stop people buying two of the same kind of thing.*
+*A sample list ([live here](https://wishlist.shopforme.workers.dev/l/demo)). Each gift has a photo, a price, and links to Amazon and the maker's own shop. "Pick one" groups stop people buying two of the same kind of thing. Product photos belong to their shops.*
 
 ## How it works
 
