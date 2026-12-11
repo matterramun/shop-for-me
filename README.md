@@ -8,6 +8,10 @@ Bring your AI agent, get one good-looking link, and let friends and family shop 
 - **Sample list:** https://wishlist.shopforme.workers.dev/l/demo
 - **Free to use.** If it's useful, you can [buy me a coffee on Ko-fi](https://ko-fi.com/matterramun).
 
+![A sample wishlist with Amazon and other shop links on each gift, and a "pick one" pair of coffee gifts](docs/sample-list.png)
+
+*A sample list ([live here](https://wishlist.shopforme.workers.dev/l/demo)). Each gift can link to Amazon and any other shop, and "pick one" groups stop people buying two of the same kind of thing.*
+
 ## How it works
 
 1. Tell your agent (ChatGPT, Claude or any other) to read `/agent.md` and help you make a wishlist. Or build one by hand at `/edit`.
