@@ -17,7 +17,7 @@ export function publicUrl(value) {
   return url;
 }
 
-async function fetchPage(env, start) {
+async function fetchPage(env, start, headers = { 'User-Agent': 'Mozilla/5.0 (compatible; WishlistPreview/1.0)', Accept: 'text/html' }) {
   const get = env.fetch ?? fetch;
   let url = start;
   for (let hop = 0; hop < 5; hop++) {
@@ -26,7 +26,7 @@ async function fetchPage(env, start) {
     const response = await get(url.href, {
       redirect: 'manual',
       signal: AbortSignal.timeout(8000),
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; WishlistPreview/1.0)', Accept: 'text/html' },
+      headers,
     });
     const next = response.status >= 300 && response.status < 400 && response.headers.get('Location');
     if (next) {
@@ -85,6 +85,11 @@ function productData(html) {
   return {};
 }
 
+// Shops without a product picture often share a logo, a banner or a row of payment
+// cards instead. Those are worse than no picture, so skip them by file name.
+const NOT_A_PRODUCT = /(^|[_.-])(cards?|payments?|logos?|banners?|placeholder|no-?image|icons?|sprites?|favicon|badges?)([_.-]|$)/i;
+const looksGeneric = (url) => NOT_A_PRODUCT.test(decodeURIComponent(url.pathname.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, ''));
+
 export function parseProduct(html, pageUrl) {
   const meta = metaTags(html);
   const product = productData(html);
@@ -100,7 +105,7 @@ export function parseProduct(html, pageUrl) {
     const full = found && new URL(found, pageUrl);
     if (full) {
       full.protocol = 'https:';
-      if (full.href.length <= 600) image = full.href;
+      if (full.href.length <= 600 && !looksGeneric(full)) image = full.href;
     }
   } catch { /* no usable picture */ }
 
@@ -117,6 +122,29 @@ export function parseProduct(html, pageUrl) {
   };
 }
 
+// Title, picture and price from an Amazon product page (the shapes it has used for
+// years). Returns nothing when Amazon shows a robot check instead of the product.
+export function parseAmazon(html) {
+  const title = decode(html.match(/id="productTitle"[^>]*>\s*([^<]+)/)?.[1] ?? '').replace(/\s+/g, ' ').trim();
+  let image;
+  try {
+    const sizes = JSON.parse(decode(html.match(/id="landingImage"[^>]*data-a-dynamic-image="([^"]+)"/)?.[1] ?? '{}'));
+    // The largest picture up to about 700 pixels wide: sharp enough, and small to load.
+    const [best] = Object.entries(sizes).filter(([u]) => new URL(u).hostname.endsWith('media-amazon.com'))
+      .sort(([, a], [, b]) => (a[0] > 700) - (b[0] > 700) || b[0] - a[0]);
+    image = best?.[0];
+  } catch { /* no picture */ }
+  const amount = Number((html.match(/class="a-offscreen">\s*\$([0-9][0-9,]*\.?[0-9]*)/)?.[1] ?? '').replace(/,/g, ''));
+  if (!title && !image) return null;
+  return { name: title.slice(0, 120) || undefined, image, price: amount > 0 && amount < 1e6 ? amount : undefined };
+}
+
+const BROWSER = {
+  'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+  'Accept-Language': 'en-US,en;q=0.9',
+  Accept: 'text/html,application/xhtml+xml',
+};
+
 export async function preview(env, value) {
   const url = publicUrl(value);
   const store = url.hostname.replace(/^www\./, '').slice(0, 40);
@@ -127,11 +155,23 @@ export async function preview(env, value) {
     const [, slug, asin] = url.pathname.match(/^(?:\/([^/]+))?\/(?:dp|gp\/product)\/([A-Z0-9]{10})/) ?? [];
     let name;
     try { name = slug && decodeURIComponent(slug).replace(/-+/g, ' ').slice(0, 120); } catch { /* odd address */ }
+    const clean = asin ? `https://${url.hostname}/dp/${asin}` : url.href;
+    // Optional, and Amazon's terms don't allow it: a lookup of the product page itself.
+    if (asin && env.AMAZON_LOOKUP === 'on' && /(^|\.)amazon\.com$/.test(url.hostname)) {
+      let found = null;
+      try {
+        const page = await fetchPage(env, clean, BROWSER);
+        found = page && parseAmazon(page.html);
+      } catch (error) {
+        if (error instanceof Invalid) throw error;
+      }
+      if (found) return { ...found, store: 'Amazon', url: clean };
+    }
     return {
       name,
       store: 'Amazon',
-      url: asin ? `https://${url.hostname}/dp/${asin}` : url.href,
-      note: "Amazon doesn't allow automatic lookups. Check the name, then add a price and your own photo.",
+      url: clean,
+      note: "Couldn't read that Amazon page. Check the name, then add a price and a picture.",
     };
   }
 

@@ -15,7 +15,7 @@ function toast(message) {
   $('#toast').textContent = message;
   $('#toast').classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 3000);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), message.length > 90 ? 7000 : 3000);
 }
 
 function showError(message) {
@@ -146,8 +146,7 @@ function itemElement(item) {
       const response = await fetch(`/api/preview?url=${encodeURIComponent(value)}`);
       const found = await response.json();
       if (!response.ok) return showError(found.error);
-      if (isAmazon(found.url)) return showError("Amazon pages can't be read. Paste the maker's own page, or a shop that sells it.");
-      if (!found.image && found.price === undefined) return showError(found.note ?? "Couldn't find a picture or price on that page.");
+      if (!found.image && found.price === undefined) return showError(isAmazon(found.url) ? "Couldn't read that Amazon page. Paste the maker's own page, or a shop that sells it." : (found.note ?? "Couldn't find a picture or price on that page."));
       if (found.image) item.image = found.image;
       if (found.price !== undefined && item.price === undefined) item.price = found.price;
       item.links ??= [];
@@ -239,12 +238,14 @@ const isAmazon = (url) => /(^|\.)(amazon\.[a-z.]+|amzn\.to|a\.co)$/.test(hostNam
 
 // Pasted lists rarely come with pictures, so fetch them from the shop links.
 async function fillPictures(added) {
-  const wanting = added.filter((item) => !item.image && item.links.some((l) => !isAmazon(l.url))).slice(0, 30);
+  // Amazon /dp/ pages count too: the server only reads them if its owner has turned that on.
+  const readable = (l) => !isAmazon(l.url) || /\/dp\/[A-Z0-9]{10}/.test(l.url);
+  const wanting = added.filter((item) => !item.image && item.links.some(readable)).slice(0, 30);
   if (!wanting.length) return;
   $('#save').disabled = true;
   toast('Looking for pictures…');
   await Promise.all(wanting.map(async (item) => {
-    const { url } = item.links.find((l) => !isAmazon(l.url));
+    const { url } = item.links.find(readable);
     const response = await fetch(`/api/preview?url=${encodeURIComponent(url)}`).catch(() => null);
     const found = response?.ok ? await response.json() : null;
     if (found?.image) item.image ??= found.image;
@@ -292,6 +293,8 @@ async function usePasted(pasted) {
     if (found[field] && !$(`#${field}`).value) $(`#${field}`).value = found[field];
   }
   if (found.theme && !listId) $('#theme').value = found.theme;
+  // The original list this one came from (such as an Amazon wishlist), if the chatbot named it.
+  if (found.sourceUrl && !source.sourceUrl) source = { sourceUrl: found.sourceUrl, sourceLabel: found.sourceLabel };
   if (found.color && !chosenColor()) showColor(found.color);
   items = [...items.filter((i) => i.name || i.links?.length), ...added];
   dirty = true;
@@ -308,7 +311,9 @@ async function usePasted(pasted) {
   $('#items').children[items.indexOf(changed[0] ?? added[0])]?.scrollIntoView({ behavior: 'smooth' });
   const count = (n) => `${n} ${n === 1 ? 'gift' : 'gifts'}`;
   const did = [changed.length && `Updated ${count(changed.length)}`, added.length && `Added ${count(added.length)}`].filter(Boolean).join(', ');
-  toast(`${did}. Check, then ${listId ? 'save' : 'publish'}.`);
+  const bare = added.filter((i) => !i.image).length;
+  const pictures = bare ? `${added.length === bare ? ' No pictures were found.' : ` ${added.length - bare} of ${added.length} new gifts have a picture.`} For the rest, paste the maker's page under "Find a picture", or add your own photo.` : '';
+  toast(`${did}. Check, then ${listId ? 'save' : 'publish'}.${pictures}`);
 }
 
 // For chatbots that can't send requests: the list as text to paste into the chat.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { assets, database } from '../dev/serve.mjs';
-import { parseProduct, preview, publicUrl } from '../src/preview.js';
+import { parseAmazon, parseProduct, preview, publicUrl } from '../src/preview.js';
 import worker, { DAILY_LIMITS } from '../src/worker.js';
 
 const env = (extra) => ({ DB: database(':memory:'), ASSETS: assets, ...extra });
@@ -100,4 +100,43 @@ test('visitors can report a list and the site owner can remove it', async () => 
 
 test('with no admin key set, nobody is the admin', async () => {
   assert.equal((await call(env(), 'GET', '/api/admin/reports', { key: 'undefined' })).status, 403);
+});
+
+test('a shop\'s generic share image (payment cards, logo) is not taken as the product picture', () => {
+  const page = (image) => `<html><head><meta property="og:image" content="${image}"><meta property="og:title" content="Spatulas"></head></html>`;
+  const url = new URL('https://shop.example.com/products/spatulas');
+  assert.equal(parseProduct(page('https://shop.example.com/cdn/Cards.jpg?v=1&width=1200'), url).image, undefined);
+  assert.equal(parseProduct(page('https://shop.example.com/cdn/site-logo.png'), url).image, undefined);
+  assert.equal(parseProduct(page('https://shop.example.com/cdn/shop/files/spatula-set_1024x1024.jpg'), url).image, 'https://shop.example.com/cdn/shop/files/spatula-set_1024x1024.jpg');
+  assert.equal(parseProduct(page('https://shop.example.com/cdn/ATK-No-12_PDP_2000x.jpg'), url).image?.endsWith('ATK-No-12_PDP_2000x.jpg'), true);
+});
+
+const AMAZON_PAGE = `<html><head><title>Amazon.com: Kettle</title></head><body>
+<span id="productTitle" class="a-size-large">  Hario V60 Buono &amp; Co  Drip Kettle  </span>
+<img id="landingImage" src="x" data-a-dynamic-image="{&quot;https://m.media-amazon.com/images/I/AAA._AC_SY355_.jpg&quot;:[355,355],&quot;https://m.media-amazon.com/images/I/AAA._AC_SY679_.jpg&quot;:[679,679],&quot;https://m.media-amazon.com/images/I/AAA._AC_SL1500_.jpg&quot;:[1500,1500]}">
+<span class="a-price"><span class="a-offscreen">$1,092.75</span></span></body></html>`;
+
+test('reads the name, picture and price from an Amazon product page', () => {
+  const found = parseAmazon(AMAZON_PAGE);
+  assert.equal(found.name, 'Hario V60 Buono & Co Drip Kettle');
+  assert.equal(found.image, 'https://m.media-amazon.com/images/I/AAA._AC_SY679_.jpg'); // largest up to 700 wide
+  assert.equal(found.price, 1092.75);
+  assert.equal(parseAmazon('<html><title>Robot Check</title>Enter the characters you see</html>'), null);
+});
+
+test('Amazon pages are only read when AMAZON_LOOKUP is on, and a robot check falls back to the address', async () => {
+  const fetched = [];
+  const page = (html) => async (url) => { fetched.push(String(url)); return new Response(html, { headers: { 'Content-Type': 'text/html' } }); };
+  const link = 'https://www.amazon.com/Hario-Kettle/dp/B00FLYWNYQ/ref=sr_1_1?tag=x';
+  const off = await preview({ fetch: page(AMAZON_PAGE) }, link);
+  assert.equal(fetched.length, 0);
+  assert.equal(off.name, 'Hario Kettle');
+  assert.match(off.note, /Couldn't read that Amazon page/);
+  const on = await preview({ AMAZON_LOOKUP: 'on', fetch: page(AMAZON_PAGE) }, link);
+  assert.deepEqual(fetched, ['https://www.amazon.com/dp/B00FLYWNYQ']); // tracking junk is not sent
+  assert.equal(on.price, 1092.75);
+  assert.equal(on.url, 'https://www.amazon.com/dp/B00FLYWNYQ');
+  const blocked = await preview({ AMAZON_LOOKUP: 'on', fetch: page('<html><title>Robot Check</title></html>') }, link);
+  assert.equal(blocked.name, 'Hario Kettle');
+  assert.ok(blocked.note);
 });

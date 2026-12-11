@@ -39,15 +39,18 @@ open a link, see the list, and claim gifts without signing up.
    does), or one you saw on a product page you opened. Give it as \`price\`, a plain
    number like 49.99. The site decides what to show. Never invent a price you
    didn't see.
-5. **Pictures:** for each gift, do a quick search for the maker's own page or a shop
-   that sells it, even when the person gave you only an Amazon link. Add that page
-   as a **second** link (keep Amazon first). If you publish yourself, use the picture
-   and price you saw on that page. If the person pastes your list into the editor, it
-   fetches both from that page for you. Pictures copied from Amazon are not allowed. If you can't find
-   a page, give the gift a \`glyph\` (one emoji, never a word) instead.
+5. **Pictures:** every gift should have a real picture. If you can browse, do what a
+   person would: search for the product's name (add "amazon" if they use Amazon),
+   open the product page, and copy the **main picture's address** exactly as you saw
+   it (for Amazon it looks like \`https://m.media-amazon.com/images/I/<code>._AC_SX679_.jpg\`)
+   into \`image\`. The maker's own page or any shop that sells it works too: add it as
+   a **second** link. If you publish yourself, use the picture and price you saw. If
+   the person pastes your list into the editor, it fetches pictures and prices from
+   the links by itself where it can. If you can't find a picture, give the gift a
+   \`glyph\` (one emoji, never a word) instead.
    **Never invent** a product page address (such as an Amazon \`/dp/\` code), a price
-   or a picture address. A search link is fine. Don't apologise or list what you
-   couldn't do. Just give the list.
+   or a picture address: use only ones you actually saw. A search link is fine.
+   Don't apologise or list what you couldn't do. Just give the list.
 6. Show the person the items and get their OK, then publish.
 
 ## If you can't send requests
@@ -60,7 +63,7 @@ themselves in a few taps:
 2. Under it, write: "Tap Copy on that box, open ${base}/edit#paste , tap
    **Paste my list**, then **Publish my list**."
 
-The site finds pictures from the shop links by itself (except Amazon's).
+The editor finds pictures and prices from the links by itself where it can.
 
 ### Changing a list later without sending requests
 

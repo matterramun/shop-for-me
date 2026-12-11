@@ -8,6 +8,9 @@ directory = "./public"
 binding = "ASSETS"
 
 [vars]
+# "on" lets the link lookup read Amazon product pages for the name, picture and price.
+# Amazon's terms don't allow automatic reading of its pages, so it is off by default.
+AMAZON_LOOKUP = "off"
 # Your Amazon Associates tag, like "yourname-20". Empty means links are left alone.
 AMAZON_TAG = ""
 # "on" shows a rounded price ("About $40") on Amazon gifts while the Amazon API

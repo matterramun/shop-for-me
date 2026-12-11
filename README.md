@@ -45,12 +45,13 @@ Then:
 | `ADMIN_KEY` | Any long random text. Opens your private inbox for feedback and reports at `/inbox#<ADMIN_KEY>`, and lets you remove reported lists. Optional but recommended. |
 | `DB_FILE` | Where the database lives. Default: `data/dev.sqlite` in the project folder. |
 | `TRUST_PROXY` | Set to `1` when a reverse proxy is in front, so daily limits count each visitor separately instead of counting the proxy as one visitor. Don't set it when visitors reach the program directly. |
-| `AMAZON_TAG` | Your Amazon Associates tag. Empty means no affiliate links. |
+| `AMAZON_LOOKUP` | `on` lets the link lookup read an Amazon product page for its name, picture and price. Amazon's terms don't allow automatic reading of its pages, so it is off by default. It can also be blocked from some servers. |
+| `AMAZON_TAG` | Optional. Your Amazon Associates tag. Empty means no affiliate links (the hosted site doesn't use any). |
 | `APPROX_PRICES` | `on` shows rounded "About $40" prices on Amazon gifts when a tag is set. Amazon's rules don't allow this, so the default is off. |
 
 **Before you share your site**, change the parts that are mine:
 
-- `public/index.html` and `public/list.html`: the Ko-fi link, and the Amazon Associate line.
+- `public/index.html` and `public/list.html`: the Ko-fi link.
 - `src/agent-guide.js` and `public/`: the text agents and visitors see.
 
 The code also runs unchanged on Cloudflare Workers with a D1 database (that is how the public site runs; see `wrangler.toml`), or on any host that gives it a request handler and a SQLite-compatible database. The interface it needs is small and described in `docs/DETAILS.md`.

@@ -76,6 +76,8 @@
       occasion: text(data.occasion, 60),
       message: text(data.message, 300),
       theme: ['holiday', 'birthday', 'simple'].includes(data.theme) ? data.theme : undefined,
+      sourceUrl: webUrl(data.sourceUrl, true),
+      sourceLabel: text(data.sourceLabel, 60),
       color: ['forest', 'plum', 'navy', 'burgundy', 'teal', 'indigo', 'brown', 'charcoal'].includes(data.color) ? data.color : undefined,
       items,
     });

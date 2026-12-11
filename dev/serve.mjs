@@ -8,7 +8,7 @@
 //   DB_FILE      where the SQLite database lives (default: data/dev.sqlite)
 //   TRUST_PROXY  set to 1 when a reverse proxy (nginx, Caddy...) sits in front,
 //                so visitors are told apart by X-Forwarded-For, not the proxy's address
-//   ADMIN_KEY, AMAZON_TAG, APPROX_PRICES, AMAZON_CLIENT_ID, AMAZON_CLIENT_SECRET
+//   ADMIN_KEY, AMAZON_TAG, APPROX_PRICES, AMAZON_LOOKUP, AMAZON_CLIENT_ID, AMAZON_CLIENT_SECRET
 import { lookup } from 'node:dns/promises';
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -101,12 +101,12 @@ export function clientIp(req, trustProxy) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { host: { type: 'string', default: '127.0.0.1' }, port: { type: 'string', default: '8796' } } });
-  const { AMAZON_TAG, ADMIN_KEY, APPROX_PRICES, AMAZON_CLIENT_ID, AMAZON_CLIENT_SECRET, DB_FILE, TRUST_PROXY } = process.env;
+  const { AMAZON_TAG, ADMIN_KEY, APPROX_PRICES, AMAZON_LOOKUP, AMAZON_CLIENT_ID, AMAZON_CLIENT_SECRET, DB_FILE, TRUST_PROXY } = process.env;
   const dbFile = DB_FILE || join(ROOT, 'data', 'dev.sqlite');
   mkdirSync(dirname(dbFile), { recursive: true });
   const env = {
     DB: database(dbFile), ASSETS: assets, checkHost,
-    AMAZON_TAG, ADMIN_KEY, APPROX_PRICES, AMAZON_CLIENT_ID, AMAZON_CLIENT_SECRET,
+    AMAZON_TAG, ADMIN_KEY, APPROX_PRICES, AMAZON_LOOKUP, AMAZON_CLIENT_ID, AMAZON_CLIENT_SECRET,
   };
   await seedDemo(env.DB);
 

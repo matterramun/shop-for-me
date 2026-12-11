@@ -46,7 +46,13 @@ The public site is **https://wishlist.shopforme.workers.dev**. It runs on Cloudf
 
 **Backups.** Copy the SQLite file.
 
-## Affiliate links
+## Amazon lookups
+
+With `AMAZON_LOOKUP=on` (an environment variable, or a `[vars]` entry), the link lookup reads an Amazon `/dp/` product page and returns its name, main picture and price. The picture is the address on Amazon's own server; the site never stores it. Amazon's terms don't allow automatic reading of its pages, so this is off by default, and Amazon may block a server that does it often. When it fails you get the name from the address and a note. The hosted site has it on.
+
+## Affiliate links (optional)
+
+The hosted site doesn't use affiliate links: it is funded through Ko-fi. The feature remains for anyone who wants it.
 
 Set `AMAZON_TAG` to your Amazon Associates tag. Every amazon.com link on every list then gets it, replacing any other tag. Saved lists aren't changed.
 
