@@ -23,11 +23,20 @@ import { cleanList, Invalid } from '../src/validate.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
-const HEADERS = Object.fromEntries(
-  readFileSync(join(PUBLIC, '_headers'), 'utf8').split('\n').filter((l) => l.startsWith('  '))
-    .map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]),
-);
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
+// public/_headers: a path on its own line, then its headers indented below it.
+// "*" matches anything, as it does on Cloudflare.
+const RULES = [];
+for (const line of readFileSync(join(PUBLIC, '_headers'), 'utf8').split('\n')) {
+  if (!line.trim() || line.startsWith('#')) continue;
+  if (/^\s/.test(line)) {
+    const colon = line.indexOf(':');
+    RULES.at(-1).headers[line.slice(0, colon).trim()] = line.slice(colon + 1).trim();
+  } else {
+    RULES.push({ pattern: new RegExp(`^${line.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`), headers: {} });
+  }
+}
+const headersFor = (path) => Object.assign({}, ...RULES.filter((rule) => rule.pattern.test(path)).map((rule) => rule.headers));
 
 // The few parts of the D1 API the Worker uses.
 export function database(file) {
@@ -58,13 +67,14 @@ export function database(file) {
 
 export const assets = {
   async fetch(request) {
-    let path = new URL(request.url).pathname;
+    const requested = new URL(request.url).pathname;
+    let path = requested;
     if (path === '/') path = '/index.html';
     if (!extname(path)) path += '.html';
     const file = normalize(join(PUBLIC, path));
     if (!file.startsWith(PUBLIC + '/') || !TYPES[extname(file)]) return new Response('Not found', { status: 404 });
     try {
-      return new Response(await readFile(file), { headers: { ...HEADERS, 'Content-Type': TYPES[extname(file)], 'Cache-Control': 'no-cache' } });
+      return new Response(await readFile(file), { headers: { ...headersFor(requested), 'Content-Type': TYPES[extname(file)], 'Cache-Control': 'no-cache' } });
     } catch {
       return new Response('Not found', { status: 404 });
     }

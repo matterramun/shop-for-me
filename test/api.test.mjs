@@ -181,3 +181,14 @@ test('the agent guide asks for a non-Amazon link too, without inventing one', as
   assert.match(text, /at least one link that isn't Amazon/);
   assert.match(text, /never invent an address/);
 });
+
+test('search engines may list the home page only', async () => {
+  const headers = async (path) => (await assets.fetch(new Request(`https://wish.test${path}`))).headers;
+  assert.equal((await headers('/')).get('x-robots-tag'), null);
+  assert.match((await headers('/')).get('content-security-policy'), /default-src 'self'/);
+  for (const path of ['/list', '/edit', '/feedback', '/inbox']) assert.match((await headers(path)).get('x-robots-tag'), /noindex/);
+  const home = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(home, /name="robots"/);
+  for (const tag of [/<meta name="description" content="[^"]{60,170}"/, /property="og:image" content="https:\/\/[^"]+preview\.png"/, /twitter:card/, /<h1>/]) assert.match(home, tag);
+  assert.ok(readFileSync(new URL('../public/preview.png', import.meta.url)).length > 10_000);
+});

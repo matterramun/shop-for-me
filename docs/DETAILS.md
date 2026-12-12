@@ -129,3 +129,9 @@ There are no accounts, so the edit link is the only way to change a list. The ed
 - "Hide who's getting what" is on the honor system: the owner can switch it off.
 
 See [MARKET.md](MARKET.md) for the competition.
+
+## Search engines and link previews
+
+Only the home page may appear in search results. Lists, the editor, the feedback page and the inbox send `X-Robots-Tag: noindex` (see `public/_headers`), so a shared list never gets listed. API replies are marked the same way.
+
+The home page's description, Open Graph tags, canonical link, `public/robots.txt` and `public/sitemap.xml` name the public site, `https://wishlist.shopforme.workers.dev`. If you host your own copy, replace that address with yours in those four files, or delete the tags. `public/preview.png` is the 1200×630 image shown when the link is shared.
